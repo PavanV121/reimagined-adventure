@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting Cost Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .results {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            color: white;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .result-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .total-cost .result-value {
+            font-size: 36px;
+        }
+
+        .warning-message {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            color: white;
+            text-align: center;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+            display: none;
+        }
+
+        .warning-message.show {
+            display: block;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.02);
+            }
+        }
+
+        .icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .result-value {
+                font-size: 20px;
+            }
+
+            .total-cost .result-value {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 Meeting Cost Calculator</h1>
+        <p class="subtitle">Calculate the true cost of your meetings</p>
+
+        <div class="input-group">
+            <label for="attendees">Number of Attendees</label>
+            <input type="number" id="attendees" min="1" value="5" placeholder="Enter number of attendees">
+        </div>
+
+        <div class="input-group">
+            <label for="hourlyRate">Average Hourly Rate ($)</label>
+            <input type="number" id="hourlyRate" min="0" step="0.01" value="50" placeholder="Enter hourly rate">
+        </div>
+
+        <div class="input-group">
+            <label for="duration">Meeting Duration (minutes)</label>
+            <input type="number" id="duration" min="1" value="60" placeholder="Enter duration in minutes">
+        </div>
+
+        <div class="results">
+            <div class="result-item total-cost">
+                <span class="result-label">Total Cost</span>
+                <span class="result-value" id="totalCost">$0.00</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Cost per Minute</span>
+                <span class="result-value" id="costPerMinute">$0.00</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Cost per Second</span>
+                <span class="result-value" id="costPerSecond">$0.00</span>
+            </div>
+        </div>
+
+        <div class="warning-message" id="warningMessage">
+            <div class="icon">⚠️</div>
+            <div>This meeting costs over $500!</div>
+            <div style="font-size: 14px; margin-top: 5px; opacity: 0.9;">Consider if this time could be better spent.</div>
+        </div>
+    </div>
+
+    <script>
+        const attendeesInput = document.getElementById('attendees');
+        const hourlyRateInput = document.getElementById('hourlyRate');
+        const durationInput = document.getElementById('duration');
+        const totalCostEl = document.getElementById('totalCost');
+        const costPerMinuteEl = document.getElementById('costPerMinute');
+        const costPerSecondEl = document.getElementById('costPerSecond');
+        const warningMessage = document.getElementById('warningMessage');
+
+        function calculateCosts() {
+            const attendees = parseFloat(attendeesInput.value) || 0;
+            const hourlyRate = parseFloat(hourlyRateInput.value) || 0;
+            const duration = parseFloat(durationInput.value) || 0;
+
+            const totalCost = (attendees * hourlyRate * duration) / 60;
+            const costPerMinute = totalCost / duration || 0;
+            const costPerSecond = costPerMinute / 60 || 0;
+
+            totalCostEl.textContent = '$' + totalCost.toFixed(2);
+            costPerMinuteEl.textContent = '$' + costPerMinute.toFixed(2);
+            costPerSecondEl.textContent = '$' + costPerSecond.toFixed(2);
+
+            if (totalCost > 500) {
+                warningMessage.classList.add('show');
+            } else {
+                warningMessage.classList.remove('show');
+            }
+        }
+
+        attendeesInput.addEventListener('input', calculateCosts);
+        hourlyRateInput.addEventListener('input', calculateCosts);
+        durationInput.addEventListener('input', calculateCosts);
+
+        calculateCosts();
+    </script>
+</body>
+</html>
